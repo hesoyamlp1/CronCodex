@@ -18,7 +18,7 @@ export interface TaskExecution {
   threadId?: string;
 }
 
-type TaskRunnerEvent = 'taskStarted' | 'taskCompleted' | 'taskFailed';
+export type TaskRunnerEvent = 'taskStarted' | 'taskCompleted' | 'taskFailed';
 
 type TaskStatus = {
   name: string;
@@ -216,6 +216,11 @@ export class TaskRunner {
   /** 注册事件监听（用于 WebSocket 广播） */
   on(event: TaskRunnerEvent, handler: (execution: TaskExecution) => void): void {
     this.emitter.on(event, handler);
+  }
+
+  /** 取消事件监听（用于 WebSocket 断开清理） */
+  off(event: TaskRunnerEvent, handler: (execution: TaskExecution) => void): void {
+    this.emitter.off(event, handler);
   }
 
   private emitEvent(event: TaskRunnerEvent, execution: TaskExecution): void {

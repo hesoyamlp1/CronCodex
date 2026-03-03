@@ -12,6 +12,7 @@ import type { CronCodexConfig } from './config/schema.js';
 import { FileMemoryProvider } from './memory/file.js';
 import type { MemoryProvider } from './memory/provider.js';
 import { TaskRunner } from './scheduler/runner.js';
+import { createServer } from './server/index.js';
 import { createLogger, type Logger } from './utils/logger.js';
 
 type RuntimeContext = {
@@ -79,13 +80,25 @@ function formatTrigger(task: CronCodexConfig['tasks'][number]): string {
 }
 
 async function handleStart(configPath?: string): Promise<void> {
-  const { config, logger, runner } = await createRuntime(configPath);
+  const { config, logger, runner, memoryProvider } = await createRuntime(configPath);
 
   await runner.start();
 
+  let server: Awaited<ReturnType<typeof createServer>> | null = null;
+
   if (config.server.enabled) {
-    // TODO(Task 8): 在这里启动 API server，并传入 runner / logger / config。
-    logger.info('server.enabled=true，API server 启动逻辑待后续 Task 8 实现。');
+    server = await createServer({
+      runner,
+      memoryProvider,
+      logger,
+      host: config.server.host,
+      port: config.server.port,
+    });
+    await server.listen({
+      host: config.server.host,
+      port: config.server.port,
+    });
+    logger.info('API server 已启动: http://%s:%d', config.server.host, config.server.port);
   }
 
   logger.info('CronCodex 已启动。');
@@ -104,6 +117,12 @@ async function handleStart(configPath?: string): Promise<void> {
 
     try {
       await runner.stop();
+
+      if (server) {
+        await server.close();
+        logger.info('API server 已停止。');
+      }
+
       logger.info('CronCodex 已停止。');
       process.exit(0);
     } catch (error) {
