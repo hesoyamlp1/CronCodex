@@ -11,6 +11,8 @@ type StatusResponse = {
 type Task = {
   name: string;
   enabled: boolean;
+  triggerType: TriggerType;
+  triggerDetail?: string;
   nextRun: string | null;
   running: boolean;
 };
@@ -86,20 +88,6 @@ function formatDateTime(value?: string | null) {
     minute: "2-digit",
     second: "2-digit",
   });
-}
-
-function inferTriggerType(name: string): TriggerType {
-  const lowerName = name.toLowerCase();
-
-  if (lowerName.includes("cron") || lowerName.includes("schedule") || lowerName.includes("timer")) {
-    return "cron";
-  }
-
-  if (lowerName.includes("event") || lowerName.includes("webhook") || lowerName.includes("listener")) {
-    return "event";
-  }
-
-  return "manual";
 }
 
 function getExecutionLabel(execution: TaskExecution) {
@@ -432,7 +420,6 @@ export default function DashboardPage() {
               ) : null}
 
               {tasks.map((task) => {
-                const triggerType = inferTriggerType(task.name);
                 const logs = taskLogs[task.name] ?? [];
                 const isExpanded = expandedTask === task.name;
 
@@ -444,7 +431,13 @@ export default function DashboardPage() {
                         <span className={`chevron ${isExpanded ? "open" : ""}`}>⌄</span>
                       </button>
                       <span>
-                        <span className={`badge badge-${triggerType}`}>{triggerType}</span>
+                        <span
+                          className={`badge badge-${task.triggerType}`}
+                          title={task.triggerDetail || undefined}
+                        >
+                          {task.triggerType.toUpperCase()}
+                        </span>
+                        {task.triggerDetail ? <span className="trigger-detail">{task.triggerDetail}</span> : null}
                       </span>
                       <span>
                         <span className={`badge ${task.enabled ? "badge-success" : "badge-muted"}`}>

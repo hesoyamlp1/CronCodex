@@ -23,6 +23,8 @@ export type TaskRunnerEvent = 'taskStarted' | 'taskCompleted' | 'taskFailed';
 type TaskStatus = {
   name: string;
   enabled: boolean;
+  triggerType: 'cron' | 'event' | 'manual';
+  triggerDetail?: string;
   nextRun?: Date | null;
   running: boolean;
 };
@@ -188,10 +190,21 @@ export class TaskRunner {
     return this.config.tasks.map((task) => {
       const nextRun =
         task.trigger.type === 'cron' ? this.cronScheduler.getNextRun(task.name) : undefined;
+      const triggerType = task.trigger.type;
+      const triggerDetail =
+        triggerType === 'cron'
+          ? task.trigger.cron
+          : triggerType === 'event'
+            ? task.trigger.event.source === 'file-watch'
+              ? task.trigger.event.path
+              : 'webhook'
+            : undefined;
 
       return {
         name: task.name,
         enabled: task.enabled,
+        triggerType,
+        triggerDetail,
         nextRun,
         running: (this.runningCounts.get(task.name) ?? 0) > 0,
       };
