@@ -1,4 +1,12 @@
-import { appendFileSync, existsSync, mkdirSync, readdirSync, statSync, unlinkSync } from 'node:fs';
+import {
+  createWriteStream,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  statSync,
+  unlinkSync,
+  type WriteStream,
+} from 'node:fs';
 import path from 'node:path';
 import { format } from 'node:util';
 
@@ -49,6 +57,8 @@ export class Logger {
   private level: LogLevel;
   private dir: string;
   private retainDays: number;
+  private currentDayKey: string | null = null;
+  private currentStream: WriteStream | null = null;
 
   constructor(config: LoggerConfig) {
     this.level = normalizeLevel(config.level);
@@ -87,6 +97,37 @@ export class Logger {
   private getLogFilePath(now: Date): string {
     const filename = `croncodex-${toDayKey(now)}.log`;
     return path.join(this.dir, filename);
+  }
+
+  private rotateStreamIfNeeded(now: Date): WriteStream {
+    const dayKey = toDayKey(now);
+    if (this.currentStream && this.currentDayKey === dayKey) {
+      return this.currentStream;
+    }
+
+    if (this.currentStream) {
+      this.currentStream.end();
+      this.currentStream = null;
+    }
+
+    const stream = createWriteStream(this.getLogFilePath(now), {
+      flags: 'a',
+      encoding: 'utf8',
+    });
+    stream.on('error', (err) => {
+      this.reportWriteError(new Date().toISOString(), err);
+    });
+
+    this.currentStream = stream;
+    this.currentDayKey = dayKey;
+    return stream;
+  }
+
+  private reportWriteError(timestamp: string, err: unknown): void {
+    const errText = err instanceof Error ? err.message : String(err);
+    console.error(
+      `${LEVEL_COLOR.error}[${timestamp}] [ERROR] Failed to write log file: ${errText}${COLOR_RESET}`,
+    );
   }
 
   private cleanupOldLogs(): void {
@@ -133,10 +174,14 @@ export class Logger {
     }
 
     try {
-      appendFileSync(this.getLogFilePath(now), `${line}\n`, { encoding: 'utf8' });
+      const stream = this.rotateStreamIfNeeded(now);
+      stream.write(`${line}\n`, 'utf8', (err) => {
+        if (err) {
+          this.reportWriteError(timestamp, err);
+        }
+      });
     } catch (err) {
-      const errText = err instanceof Error ? err.message : String(err);
-      console.error(`${LEVEL_COLOR.error}[${timestamp}] [ERROR] Failed to write log file: ${errText}${COLOR_RESET}`);
+      this.reportWriteError(timestamp, err);
     }
   }
 }
@@ -144,11 +189,3 @@ export class Logger {
 export function createLogger(config: LoggerConfig): Logger {
   return new Logger(config);
 }
-
-const logger = createLogger({
-  level: 'info',
-  dir: './logs',
-  retainDays: 30,
-});
-
-export default logger;

@@ -3,6 +3,7 @@
 import { existsSync } from 'node:fs';
 import { copyFile, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { Command } from 'commander';
 
@@ -208,7 +209,9 @@ async function handleInit(): Promise<void> {
     return;
   }
 
-  const bundledExamplePath = new URL('../croncodex.example.yaml', import.meta.url);
+  const bundledExamplePath = fileURLToPath(
+    new URL('../croncodex.example.yaml', import.meta.url),
+  );
   const fallbackContent = await readFile(bundledExamplePath, 'utf8');
   await writeFile(targetPath, fallbackContent, 'utf8');
   console.log(`已生成配置文件: ${targetPath}`);

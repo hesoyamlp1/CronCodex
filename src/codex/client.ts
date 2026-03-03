@@ -256,8 +256,6 @@ export class CodexClient {
       options.sandbox,
       '--config',
       `approval_policy="${options.approvalPolicy}"`,
-      '--cd',
-      options.cwd,
     ];
 
     if (options.model) {
