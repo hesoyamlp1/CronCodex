@@ -1,0 +1,31 @@
+{
+  "name": "croncodex",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "croncodex": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.ts"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@openai/codex-sdk": "*",
+    "croner": "*",
+    "chokidar": "*",
+    "yaml": "*",
+    "zod": "*",
+    "fastify": "*",
+    "@fastify/websocket": "*",
+    "commander": "*"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "tsx": "*",
+    "@types/node": ">=18"
+  }
+}
