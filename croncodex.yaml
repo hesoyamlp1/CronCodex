@@ -1,0 +1,142 @@
+# CronCodex 示例配置文件
+# 把这个文件复制为 croncodex.yaml 后，再按你的实际需求修改。
+
+codex:
+  # 运行模式：
+  # sdk  表示通过 @openai/codex-sdk 调用
+  # exec 表示通过本机安装的 codex 命令调用
+  mode: sdk
+
+  # 可选的模型名；填 null 表示沿用 Codex 默认配置
+  model: null
+
+  # 沙箱权限：
+  # read-only          只读
+  # workspace-write    可写当前工作区
+  # danger-full-access 完全访问
+  sandbox: workspace-write
+
+  # 审批策略：
+  # never / on-request / on-failure / untrusted
+  approvalPolicy: never
+
+  # Codex 执行时使用的工作目录
+  cwd: .
+
+memory:
+  # 是否启用记忆功能
+  enabled: true
+
+  # 记忆提供器：当前项目已实现 file
+  # 其他值（mem0 / chromadb）是预留扩展位
+  provider: file
+
+  config:
+    # file 提供器的存储目录
+    # 不填时默认写入 ./.croncodex/memory
+    dir: ./.croncodex/memory
+
+tasks:
+  # 示例 1：每天固定时间执行的定时任务
+  - name: daily-review
+
+    # 任务是否启用
+    enabled: true
+
+    trigger:
+      # cron 触发器：按 cron 表达式执行
+      type: cron
+
+      # 每天早上 9 点执行一次
+      cron: "0 9 * * *"
+
+      # 时区；留空表示使用系统默认时区
+      timezone: Asia/Shanghai
+
+    # 交给 Codex 执行的提示词
+    prompt: "Review yesterday's changes and summarize key risks."
+
+    # 是否把历史输出作为上下文记忆注入下次执行
+    useMemory: true
+
+    # 是否复用同一个对话线程
+    continueThread: false
+
+    # 单次执行超时时间（毫秒）
+    timeout: 300000
+
+    # 同一个任务允许的最大并发数
+    maxConcurrency: 1
+
+  # 示例 2：监听目录变化后自动执行
+  - name: lint-on-change
+    enabled: true
+
+    trigger:
+      type: event
+      event:
+        # 事件来源：监听文件变化
+        source: file-watch
+
+        # 要监听的目录或文件路径
+        path: ./src
+
+    prompt: "Lint and fix the recently changed files."
+    useMemory: false
+    continueThread: false
+    timeout: 300000
+    maxConcurrency: 1
+
+  # 示例 3：只能手动触发的任务
+  - name: manual-deploy-checklist
+    enabled: true
+
+    trigger:
+      # manual 表示不会自动触发，只能用 CLI 或后续 API 手动执行
+      type: manual
+
+    prompt: "Run the deployment checklist and report blockers."
+    useMemory: false
+    continueThread: true
+    timeout: 300000
+    maxConcurrency: 1
+
+  # 示例 4：Webhook 事件（当前调度器尚未实现，仅作为配置示例）
+  - name: webhook-demo
+    enabled: false
+
+    trigger:
+      type: event
+      event:
+        # 事件来源：Webhook
+        source: webhook
+
+        # 预期路由；后续 API server 实现后可使用
+        route: /webhook/demo
+
+    prompt: "Handle webhook payload and summarize what happened."
+    useMemory: false
+    continueThread: false
+    timeout: 300000
+    maxConcurrency: 1
+
+server:
+  # 是否启用内置 API server
+  # 当前 CLI 里只保留了占位逻辑，后续任务再接入真正服务
+  enabled: true
+
+  # API server 监听端口
+  port: 3000
+
+  # API server 监听地址
+  host: localhost
+
+logging:
+  # 日志级别：debug / info / warn / error
+  level: info
+
+  # 日志文件输出目录
+  dir: ./logs
+
+  # 日志保留天数，超过后会自动清理旧日志
+  retainDays: 30
