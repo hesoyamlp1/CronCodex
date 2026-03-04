@@ -20,8 +20,6 @@ CronCodex lets you define automated tasks in YAML and execute them via Codex usi
 ## 📦 Installation
 
 ```bash
-git clone https://github.com/your-repo/croncodex.git
-cd croncodex
 npm install
 npm run build
 ```
@@ -67,9 +65,10 @@ tasks:
 ### 3. Start the Engine
 
 ```bash
-export OPENAI_API_KEY=sk-...
 node dist/index.js start
 ```
+
+> Codex handles its own authentication and configuration — CronCodex does not require any additional setup.
 
 ### 4. Start Dashboard (Optional)
 

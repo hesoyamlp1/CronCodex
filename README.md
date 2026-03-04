@@ -6,8 +6,6 @@
 
 CronCodex 允许你用 YAML 定义自动化任务，通过 cron 定时、文件监听或手动触发的方式，调用 Codex 来执行代码审查、lint 修复、部署检查等工作。所有执行结果可通过 REST API 和 WebSocket 实时查看，并配有 Next.js Dashboard。
 
-![Dashboard 截图](https://raw.githubusercontent.com/your-repo/croncodex/main/docs/dashboard.png)
-
 ## ✨ 特性
 
 - **🕐 多种触发方式** — Cron 定时调度 / 文件变更监听 / Webhook / 手动触发
@@ -22,8 +20,6 @@ CronCodex 允许你用 YAML 定义自动化任务，通过 cron 定时、文件�
 ## 📦 安装
 
 ```bash
-git clone https://github.com/your-repo/croncodex.git
-cd croncodex
 npm install
 npm run build
 ```
@@ -69,11 +65,10 @@ tasks:
 ### 3. 启动引擎
 
 ```bash
-# 确保 OPENAI_API_KEY 已设置
-export OPENAI_API_KEY=sk-...
-
 node dist/index.js start
 ```
+
+> Codex 的认证和配置由 Codex 自身管理，CronCodex 不需要额外设置。
 
 ### 4. 启动 Dashboard（可选）
 
